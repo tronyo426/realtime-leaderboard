@@ -449,7 +449,10 @@ class ToyotaScraper:
         connector = aiohttp.TCPConnector(limit=self.config.max_concurrent)
 
         async with aiohttp.ClientSession(
-            headers=headers, connector=connector
+            headers=headers,
+            connector=connector,
+            max_line_size=32768,
+            max_field_size=32768,
         ) as session:
             workers = [
                 asyncio.create_task(self._worker(session))
