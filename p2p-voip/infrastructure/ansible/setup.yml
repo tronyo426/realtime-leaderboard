@@ -1,0 +1,47 @@
+- hosts: worker
+  become: yes
+  tasks:
+    - name: Create 2GB Swap File (Prevents 1GB RAM Crashes)
+      command: "{{ item }}"
+      with_items:
+        - fallocate -l 2G /swapfile
+        - chmod 600 /swapfile
+        - mkswap /swapfile
+        - swapon /swapfile
+
+    - name: Install Node.js
+      apt:
+        name: nodejs
+        update_cache: yes
+
+    - name: Install NPM
+      apt:
+        name: npm
+
+    - name: Install PeerServer globally
+      npm:
+        name: peer
+        global: yes
+
+    - name: Configure PeerServer Systemd Service
+      copy:
+        dest: /etc/systemd/system/peerjs.service
+        content: |
+          [Unit]
+          Description=PeerJS Signaling Server
+          After=network.target
+
+          [Service]
+          Type=simple
+          User=ubuntu
+          ExecStart=/usr/bin/peerjs --port 9000
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Start PeerServer
+      systemd:
+        name: peerjs
+        state: started
+        enabled: yes
