@@ -1,0 +1,23 @@
+DESCRIPTION >
+    Page performance metrics including load times, resource counts, and content size.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `url` String `json:$.url`,
+    `ttfb_ms` Float32 `json:$.ttfb_ms`,
+    `total_load_ms` Float32 `json:$.total_load_ms`,
+    `content_size_bytes` UInt32 `json:$.content_size_bytes`,
+    `num_images` UInt16 `json:$.num_images`,
+    `num_scripts` UInt16 `json:$.num_scripts`,
+    `num_stylesheets` UInt16 `json:$.num_stylesheets`,
+    `num_internal_links` UInt16 `json:$.num_internal_links`,
+    `num_external_links` UInt16 `json:$.num_external_links`,
+    `has_structured_data` UInt8 `json:$.has_structured_data`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, url"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

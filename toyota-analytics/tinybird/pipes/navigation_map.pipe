@@ -1,0 +1,47 @@
+DESCRIPTION >
+    Site navigation structure analysis showing link relationships and navigation sections.
+
+NODE top_navigation_links
+SQL >
+    SELECT
+        source_url,
+        target_url,
+        link_text,
+        nav_section,
+        link_type,
+        count() as times_found,
+        uniqExact(session_id) as sessions_seen
+    FROM navigation_events
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+        AND link_type = 'internal'
+    GROUP BY source_url, target_url, link_text, nav_section, link_type
+    ORDER BY times_found DESC
+    LIMIT 100
+
+NODE nav_section_breakdown
+SQL >
+    SELECT
+        nav_section,
+        link_type,
+        count() as link_count,
+        uniqExact(target_url) as unique_targets
+    FROM navigation_events
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY nav_section, link_type
+    ORDER BY link_count DESC
+
+NODE external_link_destinations
+SQL >
+    SELECT
+        target_url,
+        link_text,
+        count() as occurrences,
+        uniqExact(source_url) as source_pages
+    FROM navigation_events
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+        AND link_type = 'external'
+    GROUP BY target_url, link_text
+    ORDER BY occurrences DESC
+    LIMIT 50
+
+TYPE endpoint

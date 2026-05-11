@@ -1,0 +1,21 @@
+DESCRIPTION >
+    User journey steps tracking simulated browsing paths through toyota.com.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `session_id` String `json:$.session_id`,
+    `journey_id` String `json:$.journey_id`,
+    `step_number` UInt16 `json:$.step_number`,
+    `url` String `json:$.url`,
+    `page_category` String `json:$.page_category`,
+    `action` String `json:$.action`,
+    `element` String `json:$.element`,
+    `time_on_page_ms` Float32 `json:$.time_on_page_ms`,
+    `previous_url` String `json:$.previous_url`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, session_id, step_number"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

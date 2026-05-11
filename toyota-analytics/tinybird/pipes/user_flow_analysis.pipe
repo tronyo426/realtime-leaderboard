@@ -1,0 +1,49 @@
+DESCRIPTION >
+    Analyzes user journey flows showing how users navigate through the site.
+
+NODE journey_summary
+SQL >
+    SELECT
+        journey_id,
+        session_id,
+        count() as total_steps,
+        min(timestamp) as journey_start,
+        max(timestamp) as journey_end,
+        dateDiff('second', min(timestamp), max(timestamp)) as duration_seconds,
+        groupArray(page_category) as categories_visited,
+        groupArray(url) as urls_visited,
+        round(avg(time_on_page_ms), 2) as avg_time_on_page_ms
+    FROM user_journeys
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY journey_id, session_id
+    ORDER BY journey_start DESC
+    LIMIT 100
+
+NODE category_transitions
+SQL >
+    SELECT
+        a.page_category as from_category,
+        b.page_category as to_category,
+        count() as transition_count
+    FROM user_journeys a
+    INNER JOIN user_journeys b
+        ON a.journey_id = b.journey_id
+        AND b.step_number = a.step_number + 1
+    WHERE a.timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY from_category, to_category
+    ORDER BY transition_count DESC
+
+NODE popular_entry_pages
+SQL >
+    SELECT
+        url,
+        page_category,
+        count() as entry_count
+    FROM user_journeys
+    WHERE step_number = 1
+        AND timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY url, page_category
+    ORDER BY entry_count DESC
+    LIMIT 20
+
+TYPE endpoint

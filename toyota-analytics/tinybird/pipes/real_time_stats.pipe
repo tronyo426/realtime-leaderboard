@@ -1,0 +1,38 @@
+DESCRIPTION >
+    Real-time statistics dashboard with key metrics over configurable windows.
+
+NODE realtime_overview
+SQL >
+    SELECT
+        countIf(timestamp >= now() - INTERVAL 1 HOUR) as pages_last_hour,
+        countIf(timestamp >= now() - INTERVAL 24 HOUR) as pages_last_24h,
+        round(avgIf(response_time_ms, timestamp >= now() - INTERVAL 1 HOUR), 2) as avg_response_1h,
+        round(avgIf(response_time_ms, timestamp >= now() - INTERVAL 24 HOUR), 2) as avg_response_24h,
+        uniqExactIf(session_id, timestamp >= now() - INTERVAL 24 HOUR) as sessions_24h,
+        uniqExactIf(url, timestamp >= now() - INTERVAL 24 HOUR) as unique_pages_24h,
+        countIf(status_code >= 400 AND timestamp >= now() - INTERVAL 24 HOUR) as errors_24h
+    FROM page_views
+
+NODE pages_per_minute
+SQL >
+    SELECT
+        toStartOfMinute(timestamp) as minute,
+        count() as page_count,
+        round(avg(response_time_ms), 2) as avg_response_ms
+    FROM page_views
+    WHERE timestamp >= now() - INTERVAL 1 HOUR
+    GROUP BY minute
+    ORDER BY minute DESC
+
+NODE status_distribution
+SQL >
+    SELECT
+        status_code,
+        count() as count,
+        round(count() * 100.0 / sum(count()) OVER (), 2) as percentage
+    FROM page_views
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY status_code
+    ORDER BY count DESC
+
+TYPE endpoint

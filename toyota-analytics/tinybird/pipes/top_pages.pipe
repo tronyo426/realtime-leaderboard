@@ -1,0 +1,22 @@
+DESCRIPTION >
+    Returns the most visited pages with average response times and status codes.
+
+NODE top_pages_node
+SQL >
+    SELECT
+        url,
+        title,
+        count() as visit_count,
+        round(avg(response_time_ms), 2) as avg_response_ms,
+        round(min(response_time_ms), 2) as min_response_ms,
+        round(max(response_time_ms), 2) as max_response_ms,
+        avg(content_length) as avg_content_length,
+        max(timestamp) as last_seen,
+        uniqExact(session_id) as unique_sessions
+    FROM page_views
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY url, title
+    ORDER BY visit_count DESC
+    LIMIT 50
+
+TYPE endpoint

@@ -1,0 +1,18 @@
+DESCRIPTION >
+    Sitemap structure and update tracking for toyota.com.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `sitemap_url` String `json:$.sitemap_url`,
+    `page_url` String `json:$.page_url`,
+    `last_modified` Nullable(String) `json:$.last_modified`,
+    `change_frequency` String `json:$.change_frequency`,
+    `priority` Float32 `json:$.priority`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, page_url"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

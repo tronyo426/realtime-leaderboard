@@ -1,0 +1,33 @@
+DESCRIPTION >
+    Feed of content changes detected on toyota.com between scraping sessions.
+
+NODE recent_changes
+SQL >
+    SELECT
+        timestamp,
+        url,
+        change_type,
+        field_changed,
+        old_value,
+        new_value,
+        session_id
+    FROM content_changes
+    WHERE timestamp >= now() - INTERVAL 7 DAY
+    ORDER BY timestamp DESC
+    LIMIT 100
+
+NODE change_frequency
+SQL >
+    SELECT
+        url,
+        count() as change_count,
+        groupArray(change_type) as change_types,
+        min(timestamp) as first_change,
+        max(timestamp) as last_change
+    FROM content_changes
+    WHERE timestamp >= now() - INTERVAL 7 DAY
+    GROUP BY url
+    ORDER BY change_count DESC
+    LIMIT 50
+
+TYPE endpoint

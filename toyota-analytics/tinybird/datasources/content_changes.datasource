@@ -1,0 +1,18 @@
+DESCRIPTION >
+    Content changes detected between scraping sessions on toyota.com.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `url` String `json:$.url`,
+    `change_type` String `json:$.change_type`,
+    `field_changed` String `json:$.field_changed`,
+    `old_value` String `json:$.old_value`,
+    `new_value` String `json:$.new_value`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, url"
+ENGINE_TTL "timestamp + toIntervalDay(90)"
