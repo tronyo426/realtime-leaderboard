@@ -1,0 +1,32 @@
+DESCRIPTION >
+    Vehicle listing popularity and pricing trends from toyota.com.
+
+NODE vehicle_rankings
+SQL >
+    SELECT
+        vehicle_name,
+        vehicle_model,
+        vehicle_type,
+        starting_price,
+        count() as listing_appearances,
+        uniqExact(session_id) as sessions_seen,
+        max(timestamp) as last_seen
+    FROM vehicle_listings
+    WHERE timestamp >= now() - INTERVAL 7 DAY
+        AND vehicle_name != ''
+    GROUP BY vehicle_name, vehicle_model, vehicle_type, starting_price
+    ORDER BY listing_appearances DESC
+
+NODE vehicle_type_distribution
+SQL >
+    SELECT
+        vehicle_type,
+        count() as count,
+        uniqExact(vehicle_name) as unique_models
+    FROM vehicle_listings
+    WHERE timestamp >= now() - INTERVAL 7 DAY
+        AND vehicle_type != ''
+    GROUP BY vehicle_type
+    ORDER BY count DESC
+
+TYPE endpoint

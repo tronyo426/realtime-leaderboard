@@ -1,0 +1,18 @@
+DESCRIPTION >
+    Tracks navigation structure and link relationships across toyota.com pages.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `source_url` String `json:$.source_url`,
+    `target_url` String `json:$.target_url`,
+    `link_text` String `json:$.link_text`,
+    `link_type` String `json:$.link_type`,
+    `nav_section` String `json:$.nav_section`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, source_url, target_url"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

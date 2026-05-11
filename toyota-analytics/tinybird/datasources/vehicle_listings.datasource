@@ -1,0 +1,20 @@
+DESCRIPTION >
+    Vehicle listings discovered on toyota.com model pages.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `url` String `json:$.url`,
+    `vehicle_name` String `json:$.vehicle_name`,
+    `vehicle_model` String `json:$.vehicle_model`,
+    `vehicle_year` String `json:$.vehicle_year`,
+    `starting_price` String `json:$.starting_price`,
+    `vehicle_type` String `json:$.vehicle_type`,
+    `image_url` String `json:$.image_url`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, vehicle_name, vehicle_model"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

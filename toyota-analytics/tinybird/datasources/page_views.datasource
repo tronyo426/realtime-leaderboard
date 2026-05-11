@@ -1,0 +1,23 @@
+DESCRIPTION >
+    Tracks every page scraped from toyota.com with metadata and response metrics.
+
+SCHEMA >
+    `event_id` String `json:$.event_id`,
+    `event_type` String `json:$.event_type`,
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `url` String `json:$.url`,
+    `status_code` UInt16 `json:$.status_code`,
+    `response_time_ms` Float32 `json:$.response_time_ms`,
+    `content_length` UInt32 `json:$.content_length`,
+    `title` String `json:$.title`,
+    `meta_description` String `json:$.meta_description`,
+    `canonical_url` String `json:$.canonical_url`,
+    `depth` UInt8 `json:$.depth`,
+    `parent_url` String `json:$.parent_url`,
+    `content_hash` String `json:$.content_hash`,
+    `session_id` String `json:$.session_id`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp, url, session_id"
+ENGINE_TTL "timestamp + toIntervalDay(90)"

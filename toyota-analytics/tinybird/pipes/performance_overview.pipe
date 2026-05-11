@@ -1,0 +1,48 @@
+DESCRIPTION >
+    Page performance overview with response times, resource counts, and content metrics.
+
+NODE slowest_pages
+SQL >
+    SELECT
+        url,
+        round(avg(total_load_ms), 2) as avg_load_ms,
+        round(max(total_load_ms), 2) as max_load_ms,
+        round(avg(ttfb_ms), 2) as avg_ttfb_ms,
+        avg(content_size_bytes) as avg_size_bytes,
+        avg(num_images) as avg_images,
+        avg(num_scripts) as avg_scripts,
+        count() as sample_count
+    FROM page_performance
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY url
+    HAVING sample_count >= 2
+    ORDER BY avg_load_ms DESC
+    LIMIT 20
+
+NODE performance_trend
+SQL >
+    SELECT
+        toStartOfHour(timestamp) as hour,
+        round(avg(total_load_ms), 2) as avg_load_ms,
+        round(avg(ttfb_ms), 2) as avg_ttfb_ms,
+        round(avg(content_size_bytes), 0) as avg_size_bytes,
+        count() as pages_scraped
+    FROM page_performance
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+    GROUP BY hour
+    ORDER BY hour DESC
+
+NODE resource_summary
+SQL >
+    SELECT
+        round(avg(num_images), 1) as avg_images,
+        round(avg(num_scripts), 1) as avg_scripts,
+        round(avg(num_stylesheets), 1) as avg_stylesheets,
+        round(avg(num_internal_links), 1) as avg_internal_links,
+        round(avg(num_external_links), 1) as avg_external_links,
+        countIf(has_structured_data = 1) as pages_with_structured_data,
+        count() as total_pages
+    FROM page_performance
+    WHERE timestamp >= now() - INTERVAL 24 HOUR
+
+TYPE endpoint
